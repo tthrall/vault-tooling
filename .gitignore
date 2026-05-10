@@ -1,0 +1,8 @@
+# Windows
+Thumbs.db
+Desktop.ini
+
+# Editors
+.vscode/
+*.bak
+*.swp
