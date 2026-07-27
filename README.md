@@ -50,14 +50,15 @@ Note for the record: auto-backup was **disabled** (`autoSaveInterval = 0`) when 
 Whitelisted top-level folders, as of 2026-07-27:
 
 - `IAI/`
-- `professional-interests/`
+- `professional-interests/` (which contains `ADSA/`, `Stanford-GSE/`, `JBG-ALICE-etc/`, `tt_prof_dev/`, `tt_career_options/`, and others)
 - `Claude-sessions/`
 - `contacts/`
 - `correspondence/`
 - `events-2026/`
-- `tt_prof_dev/`
 
 Plus `.gitignore` and `.gitattributes` themselves.
+
+Not covered, by omission from the whitelist rather than by an exclusion rule: `Obsidian-tt-notes/`, `personal-interests/`, `Positron-release-notes/`, and `tt_admin/` (which holds the Claude draft staging folder and is deliberately out).
 
 Excluded regardless of location: `.obsidian/`, any `z-warehouse/` directory at any depth (superseded versions are a local-disk net against a bad edit; the repo's job is recovery of current state), Quarto output directories (`*_files/`), rendered HTML, the binary types listed above, and OS artifacts.
 
@@ -148,6 +149,6 @@ When a new `_summary.md` convention is adopted in another vault folder, add the 
 
 When the vault root path changes (for example, a OneDrive reorganization), update the `$VaultRoot` default in the script.
 
-**When the vault is reorganized**, three things need to move together and have historically not: the script's `$Folders` list, this README, and the vault's `.gitignore` whitelist. The 2026-05-29 rename from `EDA-LLM/` to `IAI/` reached the script the next day, reached this README on 2026-07-27, and never reached the whitelist at all, which left the entire program tree outside the backup for two months. Treat the three as one change.
+**When the vault is reorganized**, three things need to move together and have historically not: the script's `$Folders` list, this README, and the vault's `.gitignore` whitelist. Two instances so far, both the same shape. The 2026-05-29 rename from `EDA-LLM/` to `IAI/` reached the script the next day, reached this README on 2026-07-27, and never reached the whitelist at all, which left the entire program tree outside the backup for two months. Separately, `tt_prof_dev/` moved from the vault root into `professional-interests/` at an unrecorded date, leaving `!/tt_prof_dev/` in the whitelist pointing at nothing and its contents unbacked until `professional-interests/` was whitelisted on 2026-07-27. Treat the three as one change, and after any move, confirm coverage with `git status --short --untracked-files=all` rather than assuming.
 
 **When the Obsidian Git settings change**, update the settings table above. Those settings are not backed up, so this file is their only record.
