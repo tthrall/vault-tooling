@@ -25,13 +25,16 @@ Settings as of 2026-07-27:
 | Setting | Value | Effect |
 | --- | --- | --- |
 | `autoSaveInterval` | `120` | Commits every 120 minutes, but only while Obsidian is running |
-| `autoPushInterval` | `0` | Automatic push is **off**; pushes are manual |
+| `autoPushInterval` | `0` | **Unused.** Only takes effect when `differentIntervalCommitAndPush` is `true` |
+| `differentIntervalCommitAndPush` | `false` | Commit and push share one timer, so the backup action does both |
 | `autoCommitOnlyStaged` | `false` | Commits every change, not only what was staged |
 | `pullBeforePush` | `true` | Pulls before pushing |
 | `autoBackupAfterFileChange` | `false` | Commits on the timer, not on save |
 | `commitMessage` | `vault backup: {{date}}` | Why the history is full of `vault backup: YYYY-MM-DD HH:mm:ss` entries |
 
-So the division of labor is: **the plugin commits automatically, and pushing is done by hand.** History accumulates locally between manual pushes.
+So the plugin **commits and pushes on the same 120-minute timer**, unattended, whenever Obsidian is running. There is no manual gate between placing a file in a whitelisted folder and its arrival on GitHub.
+
+Verified 2026-07-27: a `.gitignore` change placed by hand around 12:05 was already committed and pushed as `vault backup: 2026-07-27 12:27:02` before any git command was typed. An earlier reading of `autoPushInterval: 0` as "automatic push is off" was wrong, and is recorded here so the mistake is not made twice.
 
 Manual backup on demand: `Ctrl+P`, then "Git: Create backup".
 
@@ -39,7 +42,9 @@ Note for the record: auto-backup was **disabled** (`autoSaveInterval = 0`) when 
 
 ### Consequences worth knowing
 
-**A machine commit can absorb hand-staged work.** Because the plugin commits everything on a two-hour timer, a deliberate change staged with `git add` can be swept into a commit labeled `vault backup: ...` before it gets its own message. When a change deserves a legible entry in the history, such as a `.gitignore` rule change, commit it promptly with its own message rather than leaving it staged.
+**A machine commit can absorb hand-staged work, and publish it.** Because the plugin commits and pushes everything on a two-hour timer, a deliberate change staged with `git add` can be swept into a commit labeled `vault backup: ...` and sent to the remote before it gets its own message. When a change deserves a legible entry in the history, such as a `.gitignore` rule change, commit it promptly with its own message rather than leaving it staged.
+
+**The decision point is placement, not push.** Anything moved into a whitelisted vault folder reaches GitHub within two hours without further action. Whether a file belongs in the remote is therefore settled before it is placed, not at a commit prompt.
 
 **Moving a folder across the whitelist boundary silently drops it.** If tracked files move to a location outside the whitelist, the next automatic commit records the deletions, and the files are then in the history but not in the current tree. Whitelist the destination first, or accept a gap that lasts until the next commit. This happened on 2026-07-27 and resolved harmlessly, but only because the move was noticed the same morning.
 
