@@ -42,14 +42,17 @@ param(
     [string]$VaultRoot = "$HOME\OneDrive\Documents\Obsidian Vault",
  
     [string[]]$Folders = @(
-        "EDA-LLM\threads",
-        "events-2026",
-        "EDA-LLM\Positron-notes"
+        "IAI\EC-POC\ec-threads",
+        "IAI\AITS\aits-threads",
+        "IAI\TP\tp-threads",
+        "IAI\EC-POC\PA-observations",
+        # "IAI\EC-POC\ec-behavior",   # uncomment to monitor the Sam behavior log
+        "events-2026"
     ),
  
     [int]$Threshold = 2,
  
-    [string]$ReportPath = "EDA-LLM\_status\_staleness.md"
+    [string]$ReportPath = "IAI\_status\_staleness.md"
 )
  
 $ErrorActionPreference = "Stop"
