@@ -6,3 +6,6 @@ Desktop.ini
 .vscode/
 *.bak
 *.swp
+
+# Superseded versions, kept locally
+z-warehouse/
