@@ -71,6 +71,29 @@ Excluded regardless of location: `.obsidian/`, any `z-warehouse/` directory at a
 
 A `.gitattributes` at the vault root, added 2026-07-25, normalizes text to LF on the way into the repository (`* text=auto eol=lf`, with per-type rules and explicit binary marks). Files authored by Windows tools may therefore be CRLF on disk and LF in the repo, and git will report "CRLF will be replaced by LF" on add. That warning is informational. The practical effect is that working-tree line endings no longer produce diffs, so line endings need no ongoing attention from anyone.
 
+### If pushes fail
+
+**Symptom.** An error notice flashes and vanishes at each automatic backup, too briefly to copy, while local commits continue normally. Because commits succeed, nothing looks wrong in the vault; only GitHub falls behind.
+
+**How to check without the notice.** Compare the two logs inside the vault's `.git` folder: `.git\logs\HEAD` records every local commit, and `.git\logs\refs\remotes\origin\main` records every successful push. If the second stops while the first carries on, pushes are failing. Then run `git status`, which reports how far the local branch is ahead of `origin/main`, and `git fsck`, which names any damaged file.
+
+**What happened on 2026-11-01.** Pushes had silently failed since 2026-10-14. The file `.git\refs\remotes\origin\main`, which records where GitHub's copy stands, held 41 null bytes instead of a commit ID, and its push log ended in null bytes; probably a write cut short (a crash, sleep, or OneDrive), though the cause was not confirmed. With `pullBeforePush` set, the plugin's pull failed on the bad file every two hours. `git fsck` reported only that file and its log; every object was intact.
+
+**The fix**, with Obsidian closed so the plugin cannot run midway:
+
+```powershell
+cd "C:\Users\tthra\OneDrive\Documents\Obsidian Vault"
+git fsck                                   # stop if it reports more than the bad ref
+New-Item -ItemType Directory .git\corrupt-YYYY-MM-DD
+Move-Item .git\refs\remotes\origin\main .git\corrupt-YYYY-MM-DD\ref-origin-main
+Move-Item .git\logs\refs\remotes\origin\main .git\corrupt-YYYY-MM-DD\log-origin-main
+git fetch origin                           # recreates origin/main from GitHub
+git status                                 # expect "ahead of 'origin/main' by N commits"
+git push origin main
+```
+
+Move the bad files out of `.git\refs` entirely. Renaming them in place (for example to `main.corrupt`) leaves them where git looks for references, and `git fetch` then fails on the renamed file as a bad ref of its own. On 2026-11-01 the push sent 56 commits, from `7a710f0` to `ee06bc4`.
+
 ### Restoring
 
 ```powershell
@@ -157,3 +180,5 @@ When the vault root path changes (for example, a OneDrive reorganization), updat
 **When the vault is reorganized**, three things need to move together and have historically not: the script's `$Folders` list, this README, and the vault's `.gitignore` whitelist. Two instances so far, both the same shape. The 2026-05-29 rename from `EDA-LLM/` to `IAI/` reached the script the next day, reached this README on 2026-07-27, and never reached the whitelist at all, which left the entire program tree outside the backup for two months. Separately, `tt_prof_dev/` moved from the vault root into `professional-interests/` at an unrecorded date, leaving `!/tt_prof_dev/` in the whitelist pointing at nothing and its contents unbacked until `professional-interests/` was whitelisted on 2026-07-27. Treat the three as one change, and after any move, confirm coverage with `git status --short --untracked-files=all` rather than assuming.
 
 **When the Obsidian Git settings change**, update the settings table above. Those settings are not backed up, so this file is their only record.
+
+**Stale defaults in `write-contact-frontmatter.ps1`**, noted 2026-11-01 and harmless until the script is next run by hand: `$TagsPath` names `IAI\_status\interested-parties\con_tags-2026-08-26-1910.txt`, but that folder now holds `dd_tags-2026-08-26-1910.txt`; and `$OverridesPath` points to `tt_admin\_Claude-drafts\contact-overrides.tsv`, but the file now lives in this repo. Correct both, or pass `-TagsPath` and `-OverridesPath`, before the next run.
